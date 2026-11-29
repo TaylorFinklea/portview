@@ -1,0 +1,69 @@
+# THROWAWAY SPIKE (portview-w3-probe). Lives on spike/w3-keyboard-probe and is never merged.
+# A standalone app that records what a hardware keyboard sends on iPad. No network, no
+# entitlements, no dependency on the Portview package.
+name: KeyProbe
+options:
+  deploymentTarget:
+    iOS: "26.0"
+configFiles:
+  Debug: ../Portview.xcconfig
+  Release: ../Portview.xcconfig
+targets:
+  KeyProbe:
+    type: application
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - Sources
+    info:
+      path: KeyProbe-Info.plist
+      properties:
+        CFBundleDisplayName: "KeyProbe"
+        CFBundleShortVersionString: "0.1"
+        CFBundleVersion: "1"
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen: {}
+        # The log file shows up in Files ▸ On My iPad ▸ KeyProbe.
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(PORTVIEW_BUNDLE_ID_PREFIX).portview.keyprobe
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: $(PORTVIEW_DEVELOPMENT_TEAM)
+  # Simulator-only check that real key events reach the log in every arrangement.
+  KeyProbeUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - UITests
+    dependencies:
+      - target: KeyProbe
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(PORTVIEW_BUNDLE_ID_PREFIX).portview.keyprobe.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: $(PORTVIEW_DEVELOPMENT_TEAM)
+schemes:
+  KeyProbe:
+    build:
+      targets:
+        KeyProbe: all
+        KeyProbeUITests: [test]
+    test:
+      targets:
+        - KeyProbeUITests
+    run:
+      config: Debug
