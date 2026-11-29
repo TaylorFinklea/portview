@@ -9,8 +9,9 @@ session: nothing is fixed or debugged during it. When a row fails, write down wh
 move to the next row.
 
 **Time.** Staging takes about 25 minutes, of which about 10 are waiting for Apple's notarization.
-The sitting takes about 90 minutes. C6 can be done at the Mac during the C1 listening time, and
-C4 or C5 can move to another day if needed; C3, C2 and C1 belong together, in that order.
+The sitting takes about 90 minutes, plus 30 to 45 for the keyboard probe in C5.5. C6 can be done
+at the Mac during the C1 listening time, and C4 or C5 can move to another day if needed; C3, C2
+and C1 belong together, in that order.
 
 **Who records what.** You record every result. An agent never marks a row as passed. Afterwards,
 give the filled-in sheet (or tell the results) to the lead agent, which copies them into this file
@@ -156,6 +157,36 @@ line from S5 again, install again, and take the hash after the last build.
 Installing over an older Portview normally keeps its saved Macs and its settings. Do not open the
 app on the iPad yet: its first launch is row C5.1.
 
+### S6b. Build and install the keyboard probe on the iPad (for C5.5)
+
+KeyProbe is a separate small app that only records keystrokes on the iPad. It installs beside
+Portview and does not replace it. It is built from its own local branch
+(`spike/w3-keyboard-probe`), which sits in the folder next to this one; run these from this
+folder like every other command here. The build signs with the team's wildcard development
+profile that is already on this Mac, and the command does not let Xcode change anything in your
+developer account.
+
+```bash
+xcodegen generate --spec ../w3-keyboard-probe/apps/KeyProbe/project.yml
+```
+
+```bash
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild build -project ../w3-keyboard-probe/apps/KeyProbe/KeyProbe.xcodeproj -scheme KeyProbe -configuration Debug -destination 'platform=iOS,id=<IPAD-ID>' -derivedDataPath ../w3-keyboard-probe/build/keyprobe-device
+```
+
+If that build stops with a signing or provisioning error, do not work around it during staging:
+the fix is to add `-allowProvisioningUpdates`, which lets Xcode create an app identifier or a
+profile for KeyProbe in your developer account, and that is your decision.
+
+```bash
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcrun devicectl device install app --device <IPAD-ID> ../w3-keyboard-probe/build/keyprobe-device/Build/Products/Debug-iphoneos/KeyProbe.app
+```
+
+Write down the probe's commit (`git -C ../w3-keyboard-probe rev-parse --short HEAD`; expect
+`054f0a2`). If KeyProbe was ever opened on this iPad before, delete it from the iPad
+before installing, so it starts at the first step. Do not open KeyProbe yet: its first launch is
+row C5.5.
+
 ### S7. Make the marker file for C3
 
 ```bash
@@ -182,6 +213,17 @@ row C3.7.
   permission reset. The per-device build and install commands are the ones used for the July
   staging, with `-configuration Release` added. Nothing in this checklist has been tried on a
   device.
+- Keyboard probe (added 2026-11-28, spike commit `054f0a2`). Verified by the agent: KeyProbe
+  builds for the simulator and for a generic iOS device, signed with the local wildcard team
+  profile, which lists the same four devices as Portview's profile. In an iPad simulator every
+  one of its 24 steps loads and its capture view takes keyboard focus; the log file is written
+  and continued after the app is closed and reopened; and an automated test sent real key
+  events to all seven ways of listening, each of which recorded them (key down and up, typed
+  text, registered shortcuts, accent composition). The S6b generate command and the S6b build
+  command for a generic device (not your iPad) ran as written. Not verified: anything on a real
+  iPad or with a real keyboard, the S6b build for the iPad itself and the install, Share log,
+  the red "not saved" banner, and whether step K17 really removes the app's menus (the probe
+  asks for it and asks you to look; the simulator run cannot show it).
 
 ## Record block
 
@@ -315,7 +357,7 @@ measures. Prepare while still on Wi-Fi:
 If neither way in C4.2 gets a picture, that is the result: record where it stopped and what the
 screen said. Afterwards turn Wi-Fi back on, and note whether the saved Mac still connects at home.
 
-## C5 — iPad with a hardware keyboard (about 15 minutes, observation only)
+## C5 — iPad with a hardware keyboard (about 15 minutes, plus 30 to 45 for the probe; observation only)
 
 Decides how big the iPad work is and which keys the network format must carry. There is no pass
 or fail here. Write what you see; screenshots are the best record.
@@ -326,11 +368,66 @@ or fail here. Write what you see; screenshots are the best record.
 | C5.2 | Look at each screen in portrait and in landscape: walkthrough, home, QR scanner, manual connect, settings, the live session with its tool rail, the Quality panel, and the modifier-key dock that the keyboard button opens. Pair with the Mac along the way (see Pairing above). The connecting screen passes quickly; note it only if you catch it. | For each screen and orientation: fine, stretched, clipped, or broken. Screenshot anything that is not fine. |
 | C5.3 | In a live session, open a text editor on the Mac and type on the hardware keyboard: letters, digits, punctuation, Return, Delete, Tab, Escape, the arrow keys. Hold one key down. | Which keys reached the Mac, which did nothing, which did something on the iPad instead. Whether you first had to tap the keyboard button in the tool rail. Whether a held key repeats. |
 | C5.4 | Try shortcuts: ⌘C, ⌘V, ⌘A, ⌘Z, ⌘Tab, ⌘Space, ⌘W, ⌘Q, ⌥←, ⇧→, ⌃←. | For each: reached the Mac, kept by iPadOS, or nothing. |
-| C5.5 | Keyboard probe build (`portview-w3-probe`), only if it exists by then. Like the rest of staging, it is installed on the iPad only with you present. Follow the steps that come with it. | The probe shows what to record. |
+| C5.5 | Run the keyboard probe, KeyProbe (`portview-w3-probe`). Steps below. | The five settings below. Everything else goes into the probe's own log. |
 
-The probe build in C5.5 did not exist when this checklist was written. If it is not ready by
-the time of the sitting, C5.1 to C5.4 still go ahead, and the probe becomes a second sitting of
-about 10 minutes with the iPad.
+### C5.5 — the keyboard probe (30 to 45 minutes)
+
+KeyProbe records exactly what the keyboard sends to an iPad app, in seven different ways of
+listening, so the key list and the network format are decided from measurements. It has no
+connection to the Mac and sends nothing anywhere. C5.1 to C5.4 do not depend on it, so it can
+also be a separate sitting.
+
+**Write these down first** (they change what the probe sees):
+
+| Setting on the iPad | Value |
+|---|---|
+| Settings, Accessibility, Keyboards, Full Keyboard Access: on or off | |
+| Settings, Accessibility, Keyboards, Key Repeat: on or off, and the two times | |
+| Settings, General, Keyboard, Hardware Keyboard, Modifier Keys: anything changed from the default | |
+| Settings, General, Keyboard, Hardware Keyboard, "Caps Lock switches languages" (or similar): on or off | |
+| KeyProbe window: full screen, or a smaller window | |
+
+**How it runs.** Open KeyProbe with the hardware keyboard attached. It shows one thing to do at a
+time, with a marker such as `PV-K10.04`. Do it on the keyboard, then tap one of three buttons on
+the screen:
+
+- **Green, "Done, nothing else happened"**: you pressed it and the iPad itself did nothing you
+  could see.
+- **Orange, "Done, the iPad reacted"**: something opened, closed, moved, switched or changed on
+  the iPad.
+- **Grey, "Skip"**: your keyboard has no such key, or you could not do it.
+
+There are 24 steps and 217 items, most of them one keypress and one tap. Near the top of the
+screen, under the step number, it should say `script 24s-217i-fa4ccd5`; if it says something else,
+the probe is not the reviewed one, so stop and tell the lead agent. You do not need
+to write anything else down: the answers and the keystrokes are in the log.
+
+**What to expect.**
+
+- The box under the instructions has a green "listening" light. If it turns red, tap that box.
+- If a red banner says the log is not being saved, stop and tell the lead agent.
+- Some shortcuts leave KeyProbe (Home Screen, Spotlight, the app switcher, a screenshot editor).
+  Come back to KeyProbe and tap the orange button.
+- ⌘Q and ⌘W may close KeyProbe. Open it again: it continues at the same item in the same log.
+- Step K05 goes through the top row one key at a time and says never to press the lock key.
+  Step K21 says never to hold a key while lifting the iPad off a keyboard.
+- "Back" returns to the previous item and "Restart this step" repeats a step. Use them freely;
+  both are recorded. Do not use "Start over": it begins a second log file.
+- You can stop after any step, and the log has everything up to that point. The order is by
+  importance: K01 to K12 are Portview as it works today, K13 to K18 compare the other ways of
+  listening, K19 to K22 are edge cases.
+
+**Sending the log.** When the script is finished the screen asks you to tap "Share log" and
+AirDrop the file to the Mac. If that fails, the file is in the Files app under On My iPad,
+KeyProbe (send every file there whose name starts with `keyprobe-`), or the lead agent can copy
+the whole folder over USB with you present:
+
+```bash
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcrun devicectl device copy from --device <IPAD-ID> --domain-type appDataContainer --domain-identifier dev.finklea.portview.keyprobe --source Documents --destination build/keyprobe-logs
+```
+
+Give the file to the lead agent. It turns the log into the key and shortcut list; that list, not
+this row, is the result of C5.5. Afterwards KeyProbe can be deleted from the iPad like any app.
 
 ## C6 — App Store Connect preparation (about 15 minutes, at the Mac)
 

@@ -24,7 +24,10 @@ status from it. Work happens in the worktree `.worktrees/v1-release-finish`.
 2. In parallel with the owner's sitting, start what needs nothing from the owner: `portview-w1`,
    `portview-w4-spike`, `portview-w5`, `portview-w7`, `portview-w8`, `portview-w9`, `portview-w11`.
    `portview-w3-probe` needs the owner and their iPad with a hardware keyboard (it runs with
-   check C5); prepare the probe build so it is ready for that sitting.
+   check C5). The probe app is ready (2026-11-28): `apps/KeyProbe` on the local-only branch
+   `spike/w3-keyboard-probe`, worktree `.worktrees/w3-keyboard-probe`; never merge it. Install
+   and sitting steps are S6b and C5.5 of the checklist. After the sitting, turn its log into the
+   key and shortcut list that closes the issue.
 3. Each workstream: step-level plan first, `gpt-6.2-sol` plan review where the issue says so,
    Sonnet implementers, `gpt-6.1-terra` and a fresh Sonnet diff review before it is reported done.
 
